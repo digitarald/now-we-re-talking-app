@@ -1,0 +1,9 @@
+{
+  "appId": "io.github.digitarald.nowweretalking",
+  "appName": "Now We’re Talking",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#f6f6f4"
+  }
+}

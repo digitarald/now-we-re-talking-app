@@ -1,6 +1,6 @@
 // Bump the shell version whenever a cached file changes.
 const prefix = 'table-talk-shell-';
-const version = prefix + '3';
+const version = prefix + '4';
 const files = ['index.html', 'style.css', 'deck.js', 'app.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 const urls = files.map(file => new URL(file, self.registration.scope).href);
 self.addEventListener('install', event => {
