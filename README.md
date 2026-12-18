@@ -30,9 +30,9 @@ The app target supports iOS 16 and later. Its bundle ID is `com.digitarald.nowwe
 
 ### Release from GitHub
 
-Every push to main produces an unsigned device archive in the **iOS release** workflow. The release job checks that the native app contains the same web files as the PWA. GitHub Pages publishes only the web assets.
+Every push to main runs **iOS release**. After the device archive passes its payload checks, GitHub signs a Release build and uploads it to TestFlight using the testflight environment. GitHub Pages publishes only the web assets.
 
-For a signed upload from GitHub, add these secrets to the **testflight** environment. Use an Apple Distribution certificate with its private key and a matching App Store Connect distribution profile. Encode binary files with Base64 before saving the secrets.
+For first-time setup, sign in to GitHub CLI on the Mac holding your Apple signing files. Run `bash scripts/configure-testflight.sh` from this checkout and enter the paths and identifiers when prompted. It configures the **testflight** environment secrets and starts the first signed build. You can also configure the secrets individually in the repository settings. Use an Apple Distribution certificate with its private key and a matching App Store Connect distribution profile. Encode binary files with Base64 before saving the secrets.
 
 | Secret | Value |
 | --- | --- |
@@ -43,4 +43,4 @@ For a signed upload from GitHub, add these secrets to the **testflight** environ
 | ASC_ISSUER_ID | API issuer ID |
 | ASC_KEY_P8_BASE64 | Base64 of the corresponding .p8 private key with build upload access |
 
-On main, select **Actions → iOS release → Run workflow** and enable **Sign and upload this build to TestFlight**. Each new workflow run uses its run number as the build number. After Apple processes the upload, select the build in TestFlight and assign the appropriate tester group. External distribution can require Beta App Review.
+To publish manually, select **Actions → iOS release → Run workflow** on main and leave **Sign and upload this build to TestFlight** checked. Each new workflow run uses its run number as the build number. After Apple processes the upload, select the build in TestFlight and assign the appropriate tester group. External distribution can require Beta App Review.

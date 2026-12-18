@@ -9,7 +9,7 @@ on:
         description: Sign and upload this build to TestFlight
         required: true
         type: boolean
-        default: false
+        default: true
 
 permissions:
   contents: read
@@ -49,7 +49,10 @@ jobs:
           retention-days: 7
 
   testflight:
-    if: github.event_name == 'workflow_dispatch' && inputs.upload && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.upload)
+    concurrency:
+      group: testflight-main
+      cancel-in-progress: false
     needs: archive
     runs-on: macos-26
     timeout-minutes: 30
