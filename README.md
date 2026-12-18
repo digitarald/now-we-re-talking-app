@@ -26,7 +26,7 @@ npm run sync:ios
 npm run open:ios
 ```
 
-The app target supports iOS 16 and later. Its bundle ID is `io.github.digitarald.nowweretalking`. Register the explicit ID in your Apple Developer team and create the matching app record in App Store Connect. For a local upload, choose your team under Signing & Capabilities, set a higher build number than any previous upload for this version, select Any iOS Device, then use Product → Archive → Distribute App → App Store Connect.
+The app target supports iOS 16 and later. Its bundle ID is `com.digitarald.nowweretalking`. Register the explicit ID in your Apple Developer team and create the matching app record in App Store Connect. For a local upload, choose your team under Signing & Capabilities, set a higher build number than any previous upload for this version, select Any iOS Device, then use Product → Archive → Distribute App → App Store Connect.
 
 ### Release from GitHub
 
