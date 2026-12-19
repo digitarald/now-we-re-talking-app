@@ -1,6 +1,6 @@
-// Bump the shell version whenever a cached file changes.
+// The shared web build replaces this token with a fingerprint of its inputs.
 const prefix = 'table-talk-shell-';
-const version = prefix + '4';
+const version = prefix + '__SHELL_REVISION__';
 const files = ['index.html', 'style.css', 'deck.js', 'app.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 const urls = files.map(file => new URL(file, self.registration.scope).href);
 self.addEventListener('install', event => {
