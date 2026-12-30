@@ -17,6 +17,8 @@ const icon=k=>'<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="no
 const storageKey = 'tableTalk1';
 const nativePreferences = window.Capacitor?.Plugins?.Preferences;
 const state = { cat: 0, pos: decks.map(() => 0), skips: [], sound: true, orders: {}, deckVersion: 2 };
+// Transient, not persisted: holds enough to reverse the single most recent skip.
+let lastSkip = null;
 
 function validIndex(value, count) {
   return Number.isInteger(value) && value >= 0 && value < count;
@@ -88,7 +90,7 @@ async function start() {
 $('#mark').innerHTML=icon('cards');
 $('#lines').innerHTML=Array.from({length:24},(_,i)=>'<path d="M-15 '+(80+i*3)+' C115 '+(-75+i*2)+' 200 '+(134-i)+' 327 '+(68+i*2)+' S503 '+(-8+i*3)+' 637 '+(35+i*3)+'" fill="none" stroke="currentColor" stroke-width=".7"/>').join('');
 categoryOrder.forEach(id => $('#categories').add(new Option(decks[id][0], id)));
-$('#categories').onchange=e=>{state.cat=Number(e.target.value);render(true)};
+$('#categories').onchange=e=>{hideUndo();state.cat=Number(e.target.value);render(true)};
 function render(animate=false){
   const c=state.cat,[name,,symbol,,questions]=decks[c],p=state.pos[c];
   $('#question').textContent=questions[orderFor(c)[p]];$('#pickname').textContent=name;
@@ -102,7 +104,9 @@ function render(animate=false){
   save()
 }
 let ctx;async function chime(){if(!state.sound)return;try{ctx??=new (window.AudioContext||window.webkitAudioContext)();await ctx.resume();let o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;o.type='sine';o.frequency.setValueAtTime(530,t);o.frequency.exponentialRampToValueAtTime(255,t+.16);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.13,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.21)}catch{}}
+function hideUndo(){lastSkip=null;$('#undoToast').hidden=true}
 function next() {
+  hideUndo();
   const category = state.cat;
   if (++state.pos[category] >= decks[category][4].length) {
     state.pos[category] = 0;
@@ -112,7 +116,24 @@ function next() {
   }
   render(true);
 }
-$('#next').onclick=next;$('#skip').onclick=()=>{let key=state.cat+'-'+orderFor(state.cat)[state.pos[state.cat]];if(!state.skips.includes(key))state.skips.unshift(key);chime();next()};$('#sound').onclick=()=>{state.sound=!state.sound;render()};$('#history').onclick=()=>{$('#records').replaceChildren();if(!state.skips.length)$('#records').textContent='No skipped cards yet.';for(const key of state.skips){let [c,p]=key.split('-').map(Number),row=document.createElement('div');row.className='record';row.innerHTML='<small></small><p></p><button>Play this card</button>';row.querySelector('small').textContent=decks[c][0];row.querySelector('p').textContent=decks[c][4][p];row.querySelector('button').onclick=()=>{state.cat=c;state.pos[c]=orderFor(c).indexOf(p);$('dialog').close();render(true)};$('#records').append(row)}$('dialog').showModal()};$('#close').onclick=()=>$('dialog').close();render();
+$('#next').onclick=next;$('#skip').onclick=()=>{
+  const c=state.cat,p=state.pos[c],order=orderFor(c),key=c+'-'+order[p];
+  const added=!state.skips.includes(key);
+  if(added)state.skips.unshift(key);
+  chime();
+  next();
+  lastSkip={cat:c,pos:p,key,added,order:order.slice()};
+  $('#undoToast').hidden=false;
+};
+$('#undo').onclick=()=>{
+  if(!lastSkip)return;
+  const {cat,pos,key,added,order}=lastSkip;
+  if(added){const i=state.skips.indexOf(key);if(i>-1)state.skips.splice(i,1)}
+  state.cat=cat;state.pos[cat]=pos;state.orders[cat]=order;
+  hideUndo();
+  render(true);
+};
+$('#sound').onclick=()=>{state.sound=!state.sound;render()};$('#history').onclick=()=>{$('#records').replaceChildren();if(!state.skips.length)$('#records').textContent='No skipped cards yet.';for(const key of state.skips){let [c,p]=key.split('-').map(Number),row=document.createElement('div');row.className='record';row.innerHTML='<small></small><p></p><button>Play this card</button>';row.querySelector('small').textContent=decks[c][0];row.querySelector('p').textContent=decks[c][4][p];row.querySelector('button').onclick=()=>{hideUndo();state.cat=c;state.pos[c]=orderFor(c).indexOf(p);$('dialog').close();render(true)};$('#records').append(row)}$('dialog').showModal()};$('#close').onclick=()=>$('dialog').close();render();
 
 }
 
