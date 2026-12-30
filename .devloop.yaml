@@ -16,6 +16,10 @@ team:
       - tests/
       - "**/*.test.*"
       - "**/*.spec.*"
+      - .devloop.yaml
+      - .github/workflows/
+      - .gitignore
+      - README.md
   designer:
     scopedPaths:
       - index.html
